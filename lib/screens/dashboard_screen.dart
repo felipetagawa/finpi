@@ -7,6 +7,7 @@ import 'package:finpi/widgets/dashboard/net_worth_header.dart';
 import 'package:finpi/widgets/dashboard/status_card.dart';
 import 'package:finpi/widgets/dashboard/smart_alerts.dart';
 import 'package:finpi/widgets/dashboard/minimal_chart.dart';
+import 'package:finpi/widgets/navigation/action_menus.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -19,9 +20,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
   int _selectedIndex = 0;
 
   void _onItemTapped(int index) {
+    if (index == 2) {
+      _handleCentralAction();
+      return;
+    }
     setState(() {
       _selectedIndex = index;
     });
+  }
+
+  void _handleCentralAction() {
+    switch (_selectedIndex) {
+      case 0: // Dashboard
+      case 4: // Studies (Assuming index 4 is Studies based on Nav Bar)
+        ActionMenus.showGeneralActionMenu(context);
+        break;
+      case 1: // Finances
+        ActionMenus.showFinanceActionMenu(context);
+        break;
+      case 3: // Investments
+        ActionMenus.showInvestmentActionMenu(context);
+        break;
+      default:
+        ActionMenus.showGeneralActionMenu(context);
+    }
   }
 
   @override
@@ -33,15 +55,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         selectedIndex: _selectedIndex,
         onTap: _onItemTapped,
       ),
-      floatingActionButton: _selectedIndex == 0
-          ? FloatingActionButton.extended(
-              onPressed: () {},
-              icon: const Icon(Icons.add),
-              label: const Text('Nova Transação'),
-              backgroundColor: Theme.of(context).colorScheme.primary,
-              foregroundColor: Colors.white,
-            )
-          : null,
     );
   }
 
