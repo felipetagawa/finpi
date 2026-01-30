@@ -1,26 +1,7 @@
 import 'package:flutter/material.dart';
-import '../domain/models/asset.dart';
-import '../domain/services/asset_service.dart';
-import '../data/mock/mock_asset_service.dart';
 
-class AssetsList extends StatefulWidget {
+class AssetsList extends StatelessWidget {
   const AssetsList({super.key});
-
-  @override
-  State<AssetsList> createState() => _AssetsListState();
-}
-
-class _AssetsListState extends State<AssetsList> {
-  late final AssetService _assetService;
-  late Future<List<Asset>> _assetsFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    _assetService =
-        MockAssetService(); // Injeção de dependência manual por enquanto
-    _assetsFuture = _assetService.getAssets();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,23 +22,27 @@ class _AssetsListState extends State<AssetsList> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Text(
-                      'Meus Ativos',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          'Total de Ativos',
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(fontWeight: FontWeight.bold),
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Icon(
-                      Icons.visibility_outlined,
-                      color: Theme.of(
-                        context,
-                      ).iconTheme.color?.withValues(alpha: 0.7),
-                      size: 20,
-                    ),
-                  ],
+                      const SizedBox(width: 8),
+                      Icon(
+                        Icons.visibility_outlined,
+                        color: Theme.of(
+                          context,
+                        ).iconTheme.color?.withValues(alpha: 0.7),
+                        size: 20,
+                      ),
+                    ],
+                  ),
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -87,7 +72,7 @@ class _AssetsListState extends State<AssetsList> {
             Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                'Atualizado agora mesmo',
+                'Atualizado há 15 minutos',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   fontSize: 10,
                   color: Colors.grey,
@@ -96,42 +81,50 @@ class _AssetsListState extends State<AssetsList> {
             ),
             const SizedBox(height: 16),
 
-            // Lista Dinâmica
-            FutureBuilder<List<Asset>>(
-              future: _assetsFuture,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(20.0),
-                      child: CircularProgressIndicator(),
-                    ),
-                  );
-                } else if (snapshot.hasError) {
-                  return Center(child: Text('Erro: ${snapshot.error}'));
-                } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                  return const Center(child: Text('Nenhum ativo encontrado.'));
-                }
-
-                final assets = snapshot.data!;
-                return ListView.builder(
-                  shrinkWrap:
-                      true, // Importante para estar dentro de um Column/SingleChildScrollView
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: assets.length,
-                  itemBuilder: (context, index) {
-                    final asset = assets[index];
-                    return _buildAssetTile(context, asset);
-                  },
-                );
-              },
+            // Asset Groups
+            _buildAssetGroup(
+              context,
+              'Renda Variável',
+              '25% • R\$ 7.900,00 • 12 Ativos',
+              Colors.blueGrey,
+            ),
+            const SizedBox(height: 8),
+            _buildAssetGroup(
+              context,
+              'Criptomoeda',
+              '10% • R\$ 7.500,00 • 7 Ativos',
+              const Color(0xFF26A69A),
+            ),
+            const SizedBox(height: 8),
+            _buildAssetGroup(
+              context,
+              'Renda Fixa',
+              '50% • R\$ 5.800,00 • 2 Ativos',
+              const Color(0xFF7E57C2),
+            ),
+            const SizedBox(height: 8),
+            _buildAssetGroup(
+              context,
+              'Previdência Privada',
+              '10% • R\$ 4.900,00 • 1 Ativos',
+              const Color(0xFF5C6BC0),
+            ),
+            const SizedBox(height: 8),
+            _buildAssetGroup(
+              context,
+              'Exterior',
+              '5% • R\$ 3.700,00 • 4 Ativos',
+              const Color(0xFFEC407A),
             ),
 
             const SizedBox(height: 16),
-            TextButton.icon(
-              onPressed: () {},
-              icon: const Text('Ver Todos'),
-              label: const Icon(Icons.arrow_forward, size: 16),
+            Center(
+              child: TextButton.icon(
+                onPressed: () {},
+                style: TextButton.styleFrom(foregroundColor: Colors.blue),
+                icon: const Text('Risco e Limites'),
+                label: const Icon(Icons.keyboard_arrow_down, size: 16),
+              ),
             ),
           ],
         ),
@@ -139,12 +132,13 @@ class _AssetsListState extends State<AssetsList> {
     );
   }
 
-  Widget _buildAssetTile(BuildContext context, Asset asset) {
-    final isPositive = asset.change >= 0;
-    final color = isPositive ? Colors.green : Colors.red;
-
+  Widget _buildAssetGroup(
+    BuildContext context,
+    String title,
+    String subtitle,
+    Color color,
+  ) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
         color: Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(8),
@@ -152,55 +146,43 @@ class _AssetsListState extends State<AssetsList> {
           color: Theme.of(context).dividerColor.withValues(alpha: 0.05),
         ),
       ),
-      child: ListTile(
-        leading: Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Center(
-            child: Text(
-              asset.symbol.substring(0, 1),
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: Theme.of(context).colorScheme.primary,
-              ),
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          collapsedIconColor: Theme.of(context).colorScheme.primary,
+          iconColor: Theme.of(context).colorScheme.primary,
+          leading: Container(
+            width: 4,
+            height: 24,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(2),
             ),
           ),
-        ),
-        title: Text(
-          asset.symbol,
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-        ),
-        subtitle: Text(
-          asset.name,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 10),
-        ),
-        trailing: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.end,
+          title: Text(
+            title,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          subtitle: Text(
+            subtitle,
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: Colors.grey, fontSize: 11),
+          ),
           children: [
-            Text(
-              'R\$ ${asset.price.toStringAsFixed(2)}',
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            Text(
-              '${isPositive ? '+' : ''}${asset.change}%',
-              style: TextStyle(
-                color: color,
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Center(
+                child: Text(
+                  'Detalhes de $title em breve...',
+                  style: const TextStyle(color: Colors.grey),
+                ),
               ),
             ),
           ],
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       ),
     );
   }

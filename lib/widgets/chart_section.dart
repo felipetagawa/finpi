@@ -26,46 +26,30 @@ class _ChartSectionState extends State<ChartSection> {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            // Filters Row
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  const Icon(Icons.filter_alt_outlined, size: 16),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Filtros',
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                  const SizedBox(width: 16),
-                  _buildDropdownChip('Posições'),
-                  const SizedBox(width: 8),
-                  _buildDropdownChip('Classes'),
-                  const SizedBox(width: 8),
-                  _buildDropdownChip('Jan/2026'),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Limpar',
-                    style: TextStyle(fontSize: 12, color: Colors.grey),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
             // Chart Title
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    const Icon(Icons.bar_chart),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Visualização: Barras',
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                    const Icon(Icons.keyboard_arrow_down, size: 16),
-                  ],
+                Expanded(
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.bar_chart,
+                        color: Theme.of(context).iconTheme.color,
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          'Visualização: Barras',
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(fontWeight: FontWeight.bold),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.keyboard_arrow_down, size: 16),
+                    ],
+                  ),
                 ),
                 Icon(
                   Icons.download,
@@ -74,31 +58,22 @@ class _ChartSectionState extends State<ChartSection> {
                 ),
               ],
             ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Posições • Agrupado por classes • Jan/2026',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Colors.grey,
+                  fontSize: 10,
+                ),
+              ),
+            ),
             const SizedBox(height: 24),
             // Chart
             AspectRatio(aspectRatio: 1.6, child: BarChart(mainBarData())),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildDropdownChip(String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: Theme.of(context).scaffoldBackgroundColor,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.search, size: 14, color: Colors.grey),
-          const SizedBox(width: 4),
-          Text(label, style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(width: 4),
-          const Icon(Icons.keyboard_arrow_down, size: 16, color: Colors.grey),
-        ],
       ),
     );
   }
@@ -120,17 +95,21 @@ class _ChartSectionState extends State<ChartSection> {
           color: barColor,
           width: width,
           borderSide: isTouched
-              ? BorderSide(color: Colors.yellow, width: 1)
-              : const BorderSide(color: Colors.white, width: 0),
+              ? const BorderSide(color: Colors.white, width: 1)
+              : const BorderSide(color: Colors.transparent),
           backDrawRodData: BackgroundBarChartRodData(
             show: true,
             toY: 10, // Max value
-            color: Colors.transparent,
+            color: Colors.white.withValues(alpha: 0.05),
           ),
           gradient: LinearGradient(
             begin: Alignment.bottomCenter,
             end: Alignment.topCenter,
             colors: [barColor.withValues(alpha: 0.5), barColor],
+          ),
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(6),
+            topRight: Radius.circular(6),
           ),
         ),
       ],
@@ -138,36 +117,43 @@ class _ChartSectionState extends State<ChartSection> {
     );
   }
 
-  List<BarChartGroupData> showingGroups() => List.generate(4, (i) {
+  List<BarChartGroupData> showingGroups() => List.generate(5, (i) {
     switch (i) {
-      case 0:
+      case 0: // Renda Fixa
         return makeGroupData(
           0,
           5.8,
           isTouched: i == touchedIndex,
-          barColor: const Color(0xFF7E57C2),
-        ); // Renda Fixa
-      case 1:
+          barColor: const Color(0xFF7E57C2), // Purple
+        );
+      case 1: // Renda Variável
         return makeGroupData(
           1,
           7.8,
           isTouched: i == touchedIndex,
-          barColor: const Color(0xFF26A69A),
-        ); // Renda Variável
-      case 2:
+          barColor: Colors.blueGrey, // Grey/Blueish
+        );
+      case 2: // Exterior
         return makeGroupData(
           2,
           3.7,
           isTouched: i == touchedIndex,
-          barColor: const Color(0xFFEC407A),
-        ); // Exterior
-      case 3:
+          barColor: const Color(0xFFEC407A), // Pink
+        );
+      case 3: // Prev Privada
         return makeGroupData(
           3,
-          4.5,
+          4.9,
           isTouched: i == touchedIndex,
-          barColor: const Color(0xFF5C6BC0),
-        ); // Prev Privada
+          barColor: const Color(0xFF5C6BC0), // Indigo
+        );
+      case 4: // Criptomoeda
+        return makeGroupData(
+          4,
+          7.5,
+          isTouched: i == touchedIndex,
+          barColor: const Color(0xFF26A69A), // Cyan/Teal
+        );
       default:
         return throw Error();
     }
@@ -177,7 +163,7 @@ class _ChartSectionState extends State<ChartSection> {
     return BarChartData(
       barTouchData: BarTouchData(
         touchTooltipData: BarTouchTooltipData(
-          getTooltipColor: (_) => Colors.blueGrey,
+          getTooltipColor: (_) => const Color(0xFF1E2235),
           getTooltipItem: (group, groupIndex, rod, rodIndex) {
             String weekDay;
             switch (group.x) {
@@ -193,6 +179,9 @@ class _ChartSectionState extends State<ChartSection> {
               case 3:
                 weekDay = 'Previdência';
                 break;
+              case 4:
+                weekDay = 'Criptomoeda';
+                break;
               default:
                 throw Error();
             }
@@ -205,8 +194,12 @@ class _ChartSectionState extends State<ChartSection> {
               ),
               children: <TextSpan>[
                 TextSpan(
-                  text: (rod.toY - 1).toString(),
-                  style: const TextStyle(color: Colors.yellow, fontSize: 12),
+                  text: (rod.toY).toStringAsFixed(1).replaceAll('.', ',') + 'k',
+                  style: TextStyle(
+                    color: rod.color,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ],
             );
@@ -234,13 +227,13 @@ class _ChartSectionState extends State<ChartSection> {
           sideTitles: SideTitles(
             showTitles: true,
             getTitlesWidget: getBottomTitles,
-            reservedSize: 38,
+            reservedSize: 42,
           ),
         ),
         leftTitles: AxisTitles(
           sideTitles: SideTitles(
             showTitles: true,
-            reservedSize: 30,
+            reservedSize: 28,
             interval: 2,
             getTitlesWidget: leftTitles,
           ),
@@ -248,7 +241,15 @@ class _ChartSectionState extends State<ChartSection> {
       ),
       borderData: FlBorderData(show: false),
       barGroups: showingGroups(),
-      gridData: const FlGridData(show: true, drawVerticalLine: false),
+      gridData: FlGridData(
+        show: true,
+        drawVerticalLine: false,
+        getDrawingHorizontalLine: (value) => FlLine(
+          color: Colors.white.withValues(alpha: 0.05),
+          strokeWidth: 1,
+          dashArray: [5, 5],
+        ),
+      ),
     );
   }
 
@@ -260,7 +261,7 @@ class _ChartSectionState extends State<ChartSection> {
     );
     String text;
     if (value == 0) {
-      text = '0';
+      text = '';
     } else if (value == 2) {
       text = '2k';
     } else if (value == 4) {
@@ -278,8 +279,8 @@ class _ChartSectionState extends State<ChartSection> {
   Widget getBottomTitles(double value, TitleMeta meta) {
     const style = TextStyle(
       color: Colors.grey,
-      fontWeight: FontWeight.bold,
-      fontSize: 10,
+      fontSize: 9,
+      fontWeight: FontWeight.w500,
     );
     Widget text;
     switch (value.toInt()) {
@@ -311,10 +312,17 @@ class _ChartSectionState extends State<ChartSection> {
           textAlign: TextAlign.center,
         );
         break;
+      case 4:
+        text = const Text(
+          'Criptomoeda',
+          style: style,
+          textAlign: TextAlign.center,
+        );
+        break;
       default:
         text = const Text('', style: style);
         break;
     }
-    return text;
+    return Padding(padding: const EdgeInsets.only(top: 8.0), child: text);
   }
 }
